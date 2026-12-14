@@ -1114,3 +1114,12 @@ fn mutation_hardening_boundaries_and_parsers() {
     let dup_tag = b"object 0000\ntype commit\ntag t\ntagger A <a@a> 1 +0000\n\nmsg\n-----BEGIN SIGNED MESSAGE-----\nA\n-----BEGIN SIGNED MESSAGE-----\nB\n";
     assert!(matches!(extract_tag_imprint(dup_tag), ExtractedArmor::Malformed(_)));
 }
+
+#[test]
+fn counts_ratchet_is_retired_in_favor_of_forbid_lints() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    assert!(!root.join("tools/counts.py").exists(), "Goodhart-prone tools/counts.py must stay retired");
+    let manifest = std::fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    assert!(manifest.contains("unsafe_code = \"forbid\""));
+    assert!(manifest.contains("cast_possible_truncation = \"forbid\""));
+}

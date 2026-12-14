@@ -8,14 +8,9 @@ Every commit must pass all gates on a clean working tree:
 
 1. **Supply-chain hashsets:** `cargo fetch --locked` + `python3 tools/cargo_lock_hashsets.py` verifies BLAKE3 + SHA-256 hashsets for every registry crate in `Cargo.lock` before building.
 2. **Formatting:** `cargo fmt -- --check`
-3. **Shipped safety counts (`tools/counts.py`):**
-   - `unsafe_blocks = 0` (`#![forbid(unsafe_code)]` at crate and manifest level)
-   - `debug_asserts = 0` (runtime invariants stay active in release builds)
-   - `truncation_allows = 0` (narrowing integer casts denied in `[lints.clippy]`)
-   - `drop_impls = 0` (no custom destructors in shipped library code)
-4. **Static analysis & docs:** `cargo clippy --all-targets --locked -- -D warnings` and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked`
-5. **Process-isolated tests:** `cargo nextest run --locked` (enforced by `tools/require_nextest.rs`), running 13 end-to-end suites against real stock `git` subprocesses, plus `cargo test --doc --locked`.
-6. **Planted-fault verification controls (`tools/controls.py`):** copies the tree into a temporary directory, injects **14** targeted security defects one at a time, and requires every defect to compile cleanly and fail tests (`exit 100`, never build errors):
+3. **Static analysis & docs:** `cargo clippy --all-targets --locked -- -D warnings` (enforcing `unsafe_code = "forbid"`, `clippy::cast_possible_truncation = "forbid"`, `cast_sign_loss = "deny"`, `cast_possible_wrap = "deny"`, `unused_must_use = "deny"`, `unreachable_patterns = "deny"`) and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked`
+4. **Process-isolated tests:** `cargo nextest run --locked` (enforced by `tools/require_nextest.rs`), running 13 end-to-end suites against real stock `git` subprocesses, plus `cargo test --doc --locked`.
+5. **Planted-fault verification controls (`tools/controls.py`):** copies the tree into a temporary directory, injects **14** targeted security defects one at a time, and requires every defect to compile cleanly and fail tests (`exit 100`, never build errors):
    - `skip_direct_imprint_check`
    - `skip_signet_tree_compare`
    - `skip_transitive_closure_rejection`
@@ -30,7 +25,7 @@ Every commit must pass all gates on a clean working tree:
    - `h1_tag_imprint_delegates_closure`
    - `h5_allow_conflicting_expect_pin`
    - `h5_skip_expected_signet_id_match`
-7. **Causal Testing (`tools/causal_check.py` + `tools/test_causal_check.py`, SSF Manual Ch. 2):**
+6. **Causal Testing (`tools/causal_check.py` + `tools/test_causal_check.py`, SSF Manual Ch. 2):**
    - Replaces blind per-landing mutation lists with deterministic `RED -> GREEN` split checks (`tools/causal_check.py`), verifying that regression tests fail at runtime on `BASE` and pass on `HEAD` for `fix` commits (with `Causal-Mode:` trailers for `fix`, `api`, `perf`, and `refactor`), run automatically on pull requests in CI and self-tested with 7 planted-fault fixtures in `tools/test_causal_check.py` on every landing.
    - Paired with single-round cross-family AI reviews (Rule 2) that plant semantic faults against the diff (checking boundaries, independent oracles, negative/fail-stop paths, and `compile_fail` + positive controls).
 
