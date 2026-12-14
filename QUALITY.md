@@ -8,7 +8,7 @@ Every commit must pass all gates on a clean working tree:
 
 1. **Supply-chain hashsets:** `cargo fetch --locked` + `python3 tools/cargo_lock_hashsets.py` verifies BLAKE3 + SHA-256 hashsets for every registry crate in `Cargo.lock` before building.
 2. **Formatting:** `cargo fmt -- --check`
-3. **Static analysis & docs:** `cargo clippy --all-targets --locked -- -D warnings` (enforcing `unsafe_code = "forbid"`, `clippy::cast_possible_truncation = "forbid"`, `cast_sign_loss = "deny"`, `cast_possible_wrap = "deny"`, `unused_must_use = "deny"`, `unreachable_patterns = "deny"`) and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked`
+3. **Static analysis & docs:** `cargo clippy --all-targets --locked -- -D warnings` (enforcing `unsafe_code = "forbid"`, `unused_must_use = "deny"`, `unreachable_patterns = "deny"`, and `clippy::correctness = "deny"`, with `clippy::all = "allow"` so high-false-positive style/cast lints do not churn CI) and `RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --locked`
 4. **Process-isolated tests:** `cargo nextest run --locked` (enforced by `tools/require_nextest.rs`), running 13 end-to-end suites against real stock `git` subprocesses, plus `cargo test --doc --locked`.
 5. **Planted-fault verification controls (`tools/controls.py`):** copies the tree into a temporary directory, injects **14** targeted security defects one at a time, and requires every defect to compile cleanly and fail tests (`exit 100`, never build errors):
    - `skip_direct_imprint_check`

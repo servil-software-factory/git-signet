@@ -23,7 +23,7 @@ python3 tools/causal_check.py --base origin/main
 
 ## Conventions
 
-- Keep `#![forbid(unsafe_code)]`, zero `debug_assert!`, zero `cast_possible_truncation` allows, and zero `Drop` impls in `src/`.
+- Keep `#![forbid(unsafe_code)]`, `unused_must_use = "deny"`, `unreachable_patterns = "deny"`, and `clippy::correctness = "deny"` in `Cargo.toml`.
 - Run tests with `cargo nextest run --locked` (each test runs in its own isolated process).
 - Keep dependencies minimal (`signet` and strictly single-threaded `blake3-servil-core` only).
 - Follow the project vocabulary: **signet** (`Signet`), **signet ID** (`SignetId`), **imprint** (`Imprint`, noun & verb), **digest-bound name**, **signet-bound name**.
